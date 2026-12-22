@@ -1,3 +1,179 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ===== TRIPSTER home page: two-train background animation ===== */
+/* Two trains enter from left & right towards the centre, then stop. */
+
+.train-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 4rem;
+  display: flex;
+  align-items: flex-end;
+  will-change: transform;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Train from the LEFT -> moves right, stops left of centre */
+.train-left-wrap {
+  animation: trainEnterLeft 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes trainEnterLeft {
+  0% { transform: translateX(-170vw); }
+  100% { transform: translateX(-230px); }
+}
+
+/* Train from the RIGHT -> moves left, stops right of centre */
+.train-right-wrap {
+  animation: trainEnterRight 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes trainEnterRight {
+  0% { transform: translateX(170vw); }
+  100% { transform: translateX(230px); }
+}
+
+/* Train assembly */
+.train {
+  display: flex;
+  align-items: flex-end;
+  gap: -10px;
+}
+
+/* ---- Carriages ---- */
+.carriage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: -4px;
+}
+.car-body {
+  width: 108px;
+  height: 66px;
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  border: 3px solid #475569;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  box-shadow: inset 0 0 0 6px rgba(255,255,255,0.05), 0 6px 14px rgba(0,0,0,0.35);
+}
+.window {
+  position: absolute;
+  top: 10px;
+  width: 20px;
+  height: 24px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 2px solid #475569;
+  border-radius: 6px;
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.6);
+}
+.window-rear { left: 18px; }
+.window-mid  { left: 50px; }
+
+.wheel {
+  width: 17px;
+  height: 17px;
+  background: #0f172a;
+  border: 3px solid #94a3b8;
+  border-radius: 50%;
+  position: relative;
+  top: 66px;
+  box-shadow: 0 2px 0 #0b1021;
+}
+
+/* ---- Engine ---- */
+.engine {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: -6px;
+}
+.engine-body {
+  width: 96px;
+  height: 62px;
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 70%, #b45309 100%);
+  border: 3px solid #92400e;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 12px;
+  position: relative;
+  box-shadow: inset 0 0 12px rgba(255,255,255,0.12), 0 8px 20px rgba(0,0,0,0.45);
+}
+.engine-nose {
+  width: 0;
+  height: 0;
+  border-top: 30px solid transparent;
+  border-bottom: 30px solid transparent;
+  border-left: 32px solid #b45309;
+  margin-left: -6px;
+}
+.engine-nose.nose-left {
+  transform: scaleX(-1);
+  margin-left: 0;
+  margin-right: -6px;
+}
+.engine-cabin {
+  position: absolute;
+  top: -14px;
+  right: 10px;
+  width: 40px;
+  height: 30px;
+  background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+  border: 2px solid #64748b;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  border-bottom: none;
+}
+.engine-window {
+  position: absolute;
+  top: -7px;
+  right: 19px;
+  width: 24px;
+  height: 16px;
+  background: #1e293b;
+  border: 2px solid #475569;
+  border-radius: 4px;
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.7);
+}
+.smokestack {
+  position: absolute;
+  top: -18px;
+  left: 12px;
+  width: 11px;
+  height: 18px;
+  background: #475569;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+.smokestack.smokestack-left {
+  left: auto;
+  right: 12px;
+}
+.headlight {
+  position: absolute;
+  top: 26px;
+  left: 5px;
+  width: 13px;
+  height: 13px;
+  background: #fef3c7;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #fde047, inset 0 0 5px rgba(255,255,255,0.8);
+}
+.headlight.headlight-left {
+  left: auto;
+  right: 5px;
+}
+.wheel-front,
+.wheel-rear {
+  width: 19px;
+  height: 19px;
+  background: #0f172a;
+  border: 3px solid #94a3b8;
+  border-radius: 50%;
+  position: relative;
+  top: 62px;
+}
+
+/* Mirror the right train's engine so it faces left (toward the centre) */
+.train-right-wrap .engine-facing-left {
+  transform: scaleX(-1);
+}
