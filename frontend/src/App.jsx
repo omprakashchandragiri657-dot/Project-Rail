@@ -1,6 +1,14 @@
 import React from 'react';
+import { BrowserRouter as Router, Routes, Route, useNavigate, Link } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { BookingProvider } from './context/BookingContext';
+import TrackTrain from './pages/customer/TrackTrain';
+import BookTrain from './pages/customer/BookTrain';
 
-function App() {
+/* ===== Home Page: TRIPSTER landing ===== */
+function Home() {
+  const navigate = useNavigate();
+
   return (
     <div className="tripster-app min-h-screen w-full relative overflow-hidden bg-[#0b1021] text-white font-sans selection:bg-amber-500 selection:text-black">
       {/* ===== Background: night sky / station platform ===== */}
@@ -86,13 +94,19 @@ function App() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-8 items-center">
-          <button className="group relative px-12 py-5 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xl tracking-wide rounded-full shadow-[0_0_30px_rgba(245,158,11,0.45)] transition-all duration-300 transform group-hover:scale-105 active:scale-95 border border-white/20 flex items-center gap-3">
+          <button
+            onClick={() => navigate('/track-train')}
+            className="group relative px-12 py-5 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xl tracking-wide rounded-full shadow-[0_0_30px_rgba(245,158,11,0.45)] transition-all duration-300 transform group-hover:scale-105 active:scale-95 border border-white/20 flex items-center gap-3"
+          >
             <span>Track Train</span>
             <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </button>
-          <button className="px-12 py-5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xl tracking-wide rounded-full shadow-[0_0_30px_rgba(37,99,235,0.45)] transition-all duration-300 transform hover:scale-105 active:scale-95 border border-white/20 flex items-center gap-3">
+          <button
+            onClick={() => navigate('/book-train')}
+            className="px-12 py-5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xl tracking-wide rounded-full shadow-[0_0_30px_rgba(37,99,235,0.45)] transition-all duration-300 transform hover:scale-105 active:scale-95 border border-white/20 flex items-center gap-3"
+          >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
             </svg>
@@ -103,6 +117,22 @@ function App() {
         <p className="mt-10 text-sm text-gray-500 tracking-wider uppercase">TRIPSTER &middot; Rail Reservation Portal</p>
       </div>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AuthProvider>
+        <BookingProvider>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/track-train" element={<TrackTrain />} />
+            <Route path="/book-train" element={<BookTrain />} />
+          </Routes>
+        </BookingProvider>
+      </AuthProvider>
+    </Router>
   );
 }
 
