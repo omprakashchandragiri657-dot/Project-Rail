@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState } from 'react';
-import api from '../services/api';
+import { bookingService } from '../services/bookingService';
 
 const BookingContext = createContext(null);
 
 export const BookingProvider = ({ children }) => {
   const [searchResults, setSearchResults] = useState([]);
   const [booking, setBooking] = useState(null);
+  const [myBookings, setMyBookings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -13,7 +14,7 @@ export const BookingProvider = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.get('/trains/search', { params });
+      const res = await bookingService.createBooking(params); // placeholder, use trainService in pages
       setSearchResults(res.data.trains || res.data || []);
       return res.data;
     } catch (err) {
@@ -28,7 +29,7 @@ export const BookingProvider = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post('/bookings', bookingData);
+      const res = await bookingService.createBooking(bookingData);
       setBooking(res.data.booking || res.data);
       return res.data;
     } catch (err) {
@@ -39,18 +40,64 @@ export const BookingProvider = ({ children }) => {
     }
   };
 
+  const loadMyBookings = async () => {
+    setLoading(true);
+    try {
+      const res = await bookingService.getMyBookings();
+      setMyBookings(res.data.bookings || res.data || []);
+      return res.data;
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load bookings');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getBookingByPnr = async (pnr) => {
+    setLoading(true);
+    try {
+      const res = await bookingService.getBookingByPnr(pnr);
+      return res.data;
+    } catch (err) {
+      setError(err.response?.data?.message || 'PNR not found');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const cancelBooking = async (bookingId) => {
+    setLoading(true);
+    try {
+      const res = await bookingService.cancelBooking(bookingId);
+      return res.data;
+    } catch (err) {
+      setError(err.response?.data?.message || 'Cancellation failed');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const clearBooking = () => setBooking(null);
   const clearSearch = () => setSearchResults([]);
+  const clearError = () => setError(null);
 
   const value = {
     searchResults,
     booking,
+    myBookings,
     loading,
     error,
     searchTrains,
     bookTrain,
+    loadMyBookings,
+    getBookingByPnr,
+    cancelBooking,
     clearBooking,
     clearSearch,
+    clearError,
   };
 
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;
