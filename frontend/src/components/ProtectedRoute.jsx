@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LoadingSpinner } from './LoadingSpinner';
+import LoadingSpinner from './LoadingSpinner';
 
 export default function ProtectedRoute({ children, allowedRoles = ['customer', 'admin'] }) {
   const { isAuthenticated, isAdmin, isCustomer, loading, user } = useAuth();

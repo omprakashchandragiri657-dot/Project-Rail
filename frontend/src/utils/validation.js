@@ -41,10 +41,3 @@ export const bookingSchema = z.object({
 export const cancellationSchema = z.object({
   pnr: z.string().min(1, 'PNR is required'),
 });
-
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
-export type TrainSearchInput = z.infer<typeof trainSearchSchema>;
-export type PassengerInput = z.infer<typeof passengerSchema>;
-export type BookingInput = z.infer<typeof bookingSchema>;
-export type CancellationInput = z.infer<typeof cancellationSchema>;

@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   UserPlus,
 } from 'lucide-react';
-import { Button } from './Button';
+import Button from './Button';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, isCustomer, logout } = useAuth();

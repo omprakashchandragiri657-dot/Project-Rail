@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { bookingService } from '../services/bookingService';
+import { trainService } from '../services/trainService';
 
 const BookingContext = createContext(null);
 
@@ -14,7 +15,7 @@ export const BookingProvider = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await bookingService.createBooking(params); // placeholder, use trainService in pages
+      const res = await trainService.searchTrains(params);
       setSearchResults(res.data.trains || res.data || []);
       return res.data;
     } catch (err) {

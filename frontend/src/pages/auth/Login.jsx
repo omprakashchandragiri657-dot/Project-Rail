@@ -4,8 +4,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../../utils/validation';
 import { useAuth } from '../../context/AuthContext';
-import { Button } from '../../components/Button';
-import { Input } from '../../components/Input';
+import Button from '../../components/Button';
+import Input from '../../components/Input';
 import { Mail, Lock, ShieldAlert, User, ArrowRight } from 'lucide-react';
 
 export default function Login() {
@@ -18,6 +18,7 @@ export default function Login() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -87,8 +88,13 @@ export default function Login() {
                   <label key={r} className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
+                      value={r}
+                      {...register('role')}
                       checked={isWatchingRole === r}
-                      onChange={() => setRole(r)}
+                      onChange={() => {
+                        setRole(r);
+                        setValue('role', r);
+                      }}
                       className="w-4 h-4 text-blue-600 focus:ring-blue-500"
                     />
                     <span className="text-sm font-medium text-gray-700 capitalize">

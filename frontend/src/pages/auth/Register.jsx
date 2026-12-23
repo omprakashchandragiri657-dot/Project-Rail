@@ -4,8 +4,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema } from '../../utils/validation';
 import { useAuth } from '../../context/AuthContext';
-import { Button } from '../../components/Button';
-import { Input } from '../../components/Input';
+import Button from '../../components/Button';
+import Input from '../../components/Input';
 import { UserPlus, Mail, Lock, Phone, ArrowRight } from 'lucide-react';
 
 export default function Register() {
