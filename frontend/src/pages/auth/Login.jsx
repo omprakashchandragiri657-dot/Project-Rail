@@ -1,95 +1,147 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
-import { login } from '../../services/api';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema } from '../../utils/validation';
 import { useAuth } from '../../context/AuthContext';
+import Button from '../../components/Button';
+import Input from '../../components/Input';
+import { ShieldAlert, User, ArrowRight } from 'lucide-react';
 
-const Login = () => {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function Login() {
   const navigate = useNavigate();
-  const { login: authLogin } = useAuth();
+  const { login, loading: authLoading } = useAuth();
+  const [error, setError] = useState('');
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '', role: 'customer' },
+  });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const onSubmit = async (data) => {
     setError('');
-    setLoading(true);
     try {
-      const response = await login({ email: form.email, password: form.password });
-      const { user, token } = response.data;
-      authLogin(token, user);
-      navigate('/');
+      const session = await login({ email: data.email, password: data.password });
+      if (session.user?.role === 'admin') {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Login failed');
-    } finally {
-      setLoading(false);
+      setError(err.response?.data?.message || 'Invalid email or password');
     }
   };
 
+  const selectedRole = watch('role');
+
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-md">
-        <Card.Header className="pb-6">
-          <h2 className="text-2xl font-bold text-slate-900 text-center">Login</h2>
-          <p className="text-sm text-slate-600 text-center mt-2">
-            Welcome back to RailReserve
+    <div className="flex w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl lg:flex-row">
+      {/* Left: Branding */}
+      <div className="hidden flex-col justify-between bg-gradient-to-br from-blue-600 via-violet-600 to-orange-600 p-12 text-white lg:flex lg:w-1/2 lg:shrink-0">
+        <div>
+          <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mb-6">
+            <User className="w-5 h-5" />
+          </div>
+          <h1 className="text-3xl font-black mb-2">TRIPSTER</h1>
+          <p className="text-blue-100 text-lg">
+            Rail Reservation Portal
           </p>
-        </Card.Header>
-        <Card.Body>
-          {error && (
-            <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
-              {error}
+        </div>
+        <div className="mt-12">
+          <div className="flex items-center gap-4 text-blue-100">
+            <ShieldAlert className="w-5 h-5" />
+            <span className="text-sm">Secure &amp; trusted booking</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Form */}
+      <div className="flex w-full flex-col justify-center p-6 sm:p-10 lg:w-1/2 lg:p-12">
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome back</h2>
+          <p className="text-gray-600">
+            Sign in to your {selectedRole === 'admin' ? 'admin' : 'customer'} account
+          </p>
+        </div>
+
+        {error && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <fieldset>
+            <legend className="mb-2 block text-sm font-medium text-gray-700">
+              Account type
+            </legend>
+            <div className="flex gap-4">
+              {['customer', 'admin'].map((r) => (
+                <label key={r} className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="radio"
+                    value={r}
+                    {...register('role')}
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span className="text-sm font-medium capitalize text-gray-700">
+                    {r}
+                  </span>
+                </label>
+              ))}
             </div>
-          )}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              id="email"
-              label="Email"
-              type="email"
-              placeholder="name@example.com"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-            <Input
-              id="password"
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full py-3"
-              disabled={loading}
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </Button>
-          </form>
-        </Card.Body>
-        <Card.Footer className="text-center">
-          <p className="text-sm text-slate-600">
+          </fieldset>
+
+          <Input
+            id="email"
+            label="Email address"
+            type="email"
+            placeholder="name@example.com"
+            {...register('email')}
+            error={errors.email?.message}
+          />
+
+          <Input
+            id="password"
+            label="Password"
+            type="password"
+            placeholder="••••••••"
+            {...register('password')}
+            error={errors.password?.message}
+          />
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full"
+            loading={isSubmitting || authLoading}
+          >
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        </form>
+
+        <div className="mt-8 flex items-center justify-between text-sm">
+          <p className="text-gray-600">
             Don't have an account?{' '}
-            <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
-              Register
+            <Link to="/register" className="text-blue-600 hover:text-blue-500 font-semibold">
+              Create account
             </Link>
           </p>
-        </Card.Footer>
-      </Card>
+          <Link
+            to="/forgot-password"
+            className="text-blue-600 hover:text-blue-500 font-semibold"
+          >
+            Forgot password?
+          </Link>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default Login;
+}

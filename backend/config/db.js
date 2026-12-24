@@ -8,7 +8,6 @@ const connectDB = async (mongodbUri) => {
   return mongoose.connect(mongodbUri, {
     serverSelectionTimeoutMS: 5000,
     socketTimeoutMS: 45000,
-    family: 4,
     maxPoolSize: 10,
     minPoolSize: 2,
     retryWrites: true,

@@ -28,8 +28,23 @@ const logout = asyncHandler(async (req, res) => {
   });
 });
 
+const me = asyncHandler(async (req, res) => {
+  const User = require('../models/User');
+  const user = await User.findById(req.user.id).select('-password');
+  if (!user) {
+    const ApiError = require('../utils/ApiError');
+    throw new ApiError(404, 'User not found');
+  }
+  res.status(200).json({
+    success: true,
+    message: 'User retrieved successfully',
+    data: { user }
+  });
+});
+
 module.exports = {
   register,
   login,
-  logout
+  logout,
+  me
 };

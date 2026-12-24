@@ -1,124 +1,131 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
-import { register } from '../../services/api';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { registerSchema } from '../../utils/validation';
 import { useAuth } from '../../context/AuthContext';
+import Button from '../../components/Button';
+import Input from '../../components/Input';
+import { UserPlus, ArrowRight } from 'lucide-react';
 
-const Register = () => {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    phone: '',
-  });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function Register() {
   const navigate = useNavigate();
-  const { login: authLogin } = useAuth();
+  const { register: authRegister, loading: authLoading } = useAuth();
+  const [error, setError] = useState('');
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      fullName: '',
+      email: '',
+      phone: '',
+      password: '',
+      confirmPassword: '',
+    },
+  });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const onSubmit = async (data) => {
     setError('');
-    setLoading(true);
     try {
-      const response = await register({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-        phone: form.phone,
+      await authRegister({
+        name: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        password: data.password,
+        role: 'customer',
       });
-      const { user, token } = response.data;
-      authLogin(token, user);
-      navigate('/');
+      navigate('/login', { state: { email: data.email } });
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Registration failed');
-    } finally {
-      setLoading(false);
+      setError(err.response?.data?.message || 'Registration failed. Please try again.');
     }
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-md">
-        <Card.Header className="pb-6">
-          <h2 className="text-2xl font-bold text-slate-900 text-center">Create Account</h2>
-          <p className="text-sm text-slate-600 text-center mt-2">
-            Join RailReserve today
-          </p>
-        </Card.Header>
-        <Card.Body>
-          {error && (
-            <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
-              {error}
-            </div>
-          )}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              id="name"
-              label="Full Name"
-              type="text"
-              placeholder="John Doe"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
-            <Input
-              id="email"
-              label="Email"
-              type="email"
-              placeholder="name@example.com"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-            <Input
-              id="phone"
-              label="Phone"
-              type="tel"
-              placeholder="+1 234 567 8900"
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-            />
-            <Input
-              id="password"
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full py-3"
-              disabled={loading}
-            >
-              {loading ? 'Creating account...' : 'Register'}
-            </Button>
-          </form>
-        </Card.Body>
-        <Card.Footer className="text-center">
-          <p className="text-sm text-slate-600">
-            Already have an account?{' '}
-            <Link to="/login" className="text-blue-600 hover:text-blue-700 font-medium">
-              Sign In
-            </Link>
-          </p>
-        </Card.Footer>
-      </Card>
+    <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl">
+      <div className="bg-gradient-to-br from-blue-600 via-violet-600 to-orange-600 p-6 text-white sm:p-10">
+        <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mb-4">
+          <UserPlus className="w-5 h-5" />
+        </div>
+        <h2 className="text-2xl font-bold mb-2">Create your account</h2>
+        <p className="text-blue-100">Join TRIPSTER and start booking trains</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 p-6 sm:p-10">
+        {error && (
+          <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        <div className="grid gap-1 sm:grid-cols-2 sm:gap-5">
+          <Input
+            id="fullName"
+            label="Full name"
+            placeholder="John Doe"
+            {...register('fullName')}
+            error={errors.fullName?.message}
+          />
+          <Input
+            id="email"
+            label="Email address"
+            type="email"
+            placeholder="name@example.com"
+            {...register('email')}
+            error={errors.email?.message}
+          />
+        </div>
+
+        <Input
+          id="phone"
+          label="Phone number"
+          type="tel"
+          placeholder="+91 98765 43210"
+          {...register('phone')}
+          error={errors.phone?.message}
+        />
+
+        <Input
+          id="password"
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          {...register('password')}
+          error={errors.password?.message}
+        />
+
+        <Input
+          id="confirmPassword"
+          label="Confirm password"
+          type="password"
+          placeholder="••••••••"
+          {...register('confirmPassword')}
+          error={errors.confirmPassword?.message}
+        />
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full"
+          loading={isSubmitting || authLoading}
+        >
+          {isSubmitting ? 'Creating account...' : 'Create account'}
+          <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      </form>
+
+      <div className="p-6 border-t border-gray-100 text-center">
+        <p className="text-sm text-gray-600">
+          Already have an account?{' '}
+          <Link to="/login" className="text-blue-600 hover:text-blue-500 font-semibold">
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
-};
-
-export default Register;
+}

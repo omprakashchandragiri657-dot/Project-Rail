@@ -1,4 +1,3 @@
-const mongoose = require('mongoose');
 const { createBooking } = require('../createBooking');
 const ApiError = require('../utils/ApiError');
 
@@ -9,6 +8,7 @@ const Booking = require('../models/Booking');
 const Passenger = require('../models/Passenger');
 const Seat = require('../models/Seat');
 const SeatAllocation = require('../models/SeatAllocation');
+const mongoose = require('mongoose');
 
 const models = {
   Schedule,
@@ -81,4 +81,57 @@ const createBookingService = async ({ userId, request, idempotencyKey }) => {
   return result;
 };
 
-module.exports = { createBookingService };
+const getMyBookings = async (userId) => {
+  const bookings = await Booking.find({ userId })
+    .populate('trainId', 'trainNumber trainName')
+    .populate('scheduleId', 'journeyDate departureTime arrivalTime scheduleStatus')
+    .sort({ createdAt: -1 })
+    .lean();
+  return { bookings };
+};
+
+const getBookingByPnr = async (userId, pnr) => {
+  const booking = await Booking.findOne({ userId, pnr })
+    .populate('trainId', 'trainNumber trainName')
+    .populate('scheduleId', 'journeyDate departureTime arrivalTime scheduleStatus')
+    .lean();
+  if (!booking) throw new ApiError(404, 'Booking not found');
+  const passengers = await Passenger.find({ bookingId: booking._id }).lean();
+  return { ...booking, passengers };
+};
+
+const getBookingById = async (userId, bookingId) => {
+  if (!mongoose.isValidObjectId(bookingId)) {
+    throw new ApiError(400, 'Invalid booking ID');
+  }
+  const booking = await Booking.findOne({ _id: bookingId, userId })
+    .populate('trainId', 'trainNumber trainName')
+    .populate('scheduleId', 'journeyDate departureTime arrivalTime scheduleStatus')
+    .lean();
+  if (!booking) throw new ApiError(404, 'Booking not found');
+  const passengers = await Passenger.find({ bookingId: booking._id }).lean();
+  return { ...booking, passengers };
+};
+
+const cancelBooking = async (userId, bookingId) => {
+  if (!mongoose.isValidObjectId(bookingId)) {
+    throw new ApiError(400, 'Invalid booking ID');
+  }
+  const booking = await Booking.findOne({ _id: bookingId, userId });
+  if (!booking) throw new ApiError(404, 'Booking not found');
+  if (booking.bookingStatus === 'Cancelled') return booking;
+  booking.bookingStatus = 'Cancelled';
+  booking.cancelledAt = new Date();
+  await booking.save();
+  await Passenger.updateMany({ bookingId: booking._id }, { reservationStatus: 'Cancelled' });
+  await SeatAllocation.deleteMany({ passengerId: { $in: await Passenger.distinct('_id', { bookingId: booking._id }) } });
+  return booking;
+};
+
+module.exports = {
+  createBookingService,
+  getMyBookings,
+  getBookingByPnr,
+  getBookingById,
+  cancelBooking
+};

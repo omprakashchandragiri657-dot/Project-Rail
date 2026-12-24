@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "admin:create": "node createAdmin.js",
     "test": "jest --testPathPattern=\"tests/\" --testPathIgnorePatterns=\"tests/booking.integration.test.js\" --verbose",
     "test:booking": "node --test tests/booking.integration.test.js"
   },
@@ -23,12 +24,19 @@
   },
   "devDependencies": {
     "jest": "^29.7.0",
+    "mongodb-memory-server": "^12.1.0",
     "supertest": "^6.3.3"
   },
   "engines": {
     "node": ">=18.0.0"
   },
-  "keywords": ["railreserve", "backend", "express", "mongodb", "mongoose"],
+  "keywords": [
+    "railreserve",
+    "backend",
+    "express",
+    "mongodb",
+    "mongoose"
+  ],
   "author": "RailReserve Team",
   "license": "MIT"
 }

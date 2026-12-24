@@ -32,4 +32,46 @@ const createBooking = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { createBooking };
+const getMyBookings = asyncHandler(async (req, res) => {
+  const result = await bookingService.getMyBookings(req.user.id);
+  res.status(200).json({
+    success: true,
+    message: 'Bookings retrieved successfully',
+    data: result
+  });
+});
+
+const getBookingByPnr = asyncHandler(async (req, res) => {
+  const booking = await bookingService.getBookingByPnr(req.user.id, req.params.pnr);
+  res.status(200).json({
+    success: true,
+    message: 'Booking retrieved successfully',
+    data: { booking }
+  });
+});
+
+const getBookingById = asyncHandler(async (req, res) => {
+  const booking = await bookingService.getBookingById(req.user.id, req.params.bookingId);
+  res.status(200).json({
+    success: true,
+    message: 'Booking retrieved successfully',
+    data: { booking }
+  });
+});
+
+const cancelBooking = asyncHandler(async (req, res) => {
+  const booking = await bookingService.cancelBooking(req.user.id, req.params.bookingId);
+  res.status(200).json({
+    success: true,
+    message: 'Booking cancelled successfully',
+    data: { booking }
+  });
+});
+
+module.exports = {
+  createBooking,
+  getMyBookings,
+  getBookingByPnr,
+  getBookingById,
+  cancelBooking
+};

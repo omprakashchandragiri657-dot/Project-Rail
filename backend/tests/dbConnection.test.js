@@ -33,6 +33,14 @@ describe('Database Connection', () => {
     expect(result).toBe(connection);
   });
 
+  it('should let MongoDB SRV select the address family', async () => {
+    mongoose.connect.mockResolvedValue({ connection: { host: 'atlas-host' } });
+
+    await connectDB('mongodb+srv://isolated.example/railreserve_test');
+
+    expect(mongoose.connect.mock.calls[0][1]).not.toHaveProperty('family');
+  });
+
   it('should propagate the original mongoose connection error', async () => {
     const originalError = new Error('isolated connection failed');
     mongoose.connect.mockRejectedValue(originalError);
